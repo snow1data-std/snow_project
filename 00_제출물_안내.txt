@@ -46,8 +46,7 @@
   config/              수집 설정,  modeling/exp_protocols/  조교님 모델 코드 (입력 12개 설정 포함)
 
 03_데이터셋/
-  00_데이터_구축_과정_정리_1128.pdf  Bronze → Silver → Gold 구축 과정 정리 (11/28 작성, 그 뒤 일자 데이터는 아래 3번의 6))
-  01_원본_데이터_목록.txt   원본(Bronze)·중간(Silver·Gold) 데이터 위치와 내용 (용량이 커서 이 폴더에는 복사하지 않음, 드라이브 data/)
+    01_원본_데이터_목록.txt   원본(Bronze)·중간(Silver·Gold) 데이터 위치와 내용 (용량이 커서 이 폴더에는 복사하지 않음, 드라이브 data/)
   02_전처리_데이터/
     snow_dataset_daily.parquet          모델 입력 최종 데이터 (행정동 3,559 × 731일 = 2,601,629행 × 21칸), 용량 때문에 드라이브 data/daily/ 에 둠
     snow_dataset_daily_칸정의서.pdf     12/1 조교님 제출본

@@ -1,0 +1,91 @@
+cnn:
+  batch_size: 256
+  channels:
+  - 32
+  - 64
+  epochs: 10
+  kernel: 3
+  learning_rate: 0.001
+days: 7
+device: cpu
+disaster: heavy_snow
+effective_device: cpu
+encoder:
+  batch_size: 1024
+  epochs: 5
+  hidden: 32
+  image_batch_size: 64
+  image_dim: 8
+  image_epochs: 200
+  image_fit_scope: train
+  learning_rate: 0.001
+  mask_ratio: 0.15
+  max_fit_rows: 200000
+  tabular_pool: &id001
+  - mean
+  - max
+  - min
+  - last
+  weather_dim: 16
+feature_order:
+- temperature
+- pressure
+- humidity
+- snow_depth
+features:
+  humidity:
+  - mean
+  - min
+  pressure:
+  - mean
+  snow_depth:
+  - max
+  - mean
+  temperature:
+  - mean
+  - min
+  - max
+horizon: 1
+input_mode: tabular
+mapping:
+  damage_amount: property_damage_krw
+  disaster_id: event_id
+  snow_depth_max: snow_depth
+n_jobs: -1
+path: ../../../dsds_data_up/team2/snow_dataset_daily.parquet
+pooled:
+  expanding: false
+  test_months: 1
+  test_start: '2025-01-01'
+  train_months: 12
+python: 3.12.4
+representation: statistics
+required_weather:
+- temperature
+- pressure
+- humidity
+- snow_depth
+seed: 42
+shared_encoder:
+  batch_size: 1024
+  epochs: 5
+  hidden: 32
+  image_batch_size: 64
+  image_dim: 8
+  image_epochs: 200
+  image_fit_scope: train
+  learning_rate: 0.001
+  mask_ratio: 0.15
+  max_fit_rows: 200000
+  tabular_pool: *id001
+  weather_dim: 16
+split11:
+  train_end: '2024-12-31'
+threshold: 0.5
+timezone: Asia/Seoul
+versions:
+  numpy: 2.5.5
+  pandas: 3.1.2
+  pyarrow: 26.0.1
+  scikit-learn: 1.9.1
+  torch: 2.15.0

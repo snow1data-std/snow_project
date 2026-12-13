@@ -1,0 +1,4 @@
+﻿data_split,events,rows,damage_rows,damage_eok
+test,5,17795,196,78.7
+train,11,39149,643,4661.6
+validation,2,7118,196,124.3

@@ -1,0 +1,13 @@
+{
+    "endpoint": "https://apihub.kma.go.kr/api/typ01/url/road_stn_obs.php",
+    "key_env": "KMA_API_KEY",
+    "key_param": "authKey",
+    "extension": "txt",
+    "time_param": "tm1",
+    "params": {
+        "mode": "1",
+        "var": "0",
+        "disp": "1",
+        "help": "1"
+    }
+}

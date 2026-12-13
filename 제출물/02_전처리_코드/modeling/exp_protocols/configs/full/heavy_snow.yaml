@@ -1,0 +1,9 @@
+# Full team data (every dong, 2024-01-01 .. 2025-12-31) from dsds_data_up/team1·2·3.
+base: ../base.yaml
+disaster: heavy_snow
+path: ../../../dsds_data_up/team2/snow_dataset_daily.parquet
+mapping: {damage_amount: property_damage_krw, disaster_id: event_id, snow_depth_max: snow_depth}
+required_weather: [temperature, pressure, humidity, snow_depth]
+features: {temperature: [mean, min, max], pressure: [mean], humidity: [mean, min], snow_depth: [max, mean]}
+image: {path: ../../data/image/heavy_snow.parquet, prefix: sat_}
+cnn: {channels: [32, 64], kernel: 3, batch_size: 256, epochs: 10, learning_rate: 0.001}

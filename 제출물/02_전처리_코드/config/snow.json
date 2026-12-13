@@ -1,0 +1,12 @@
+{
+  "endpoint": "https://apihub.kma.go.kr/api/typ01/url/kma_snow1.php",
+  "key_env": "KMA_API_KEY",
+  "key_param": "authKey",
+  "extension": "txt",
+  "params": {
+    "sd": "tot",
+    "tm": "202411281200",
+    "snow": 2,
+    "help": 1
+  }
+}

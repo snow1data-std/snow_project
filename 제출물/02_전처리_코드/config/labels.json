@@ -1,0 +1,11 @@
+{
+    "endpoint": "https://www.safetydata.go.kr/V2/api/DSSP-IF-00472",
+    "key_env": "SAFETY_API_KEY",
+    "key_param": "serviceKey",
+    "extension": "json",
+    "params": {
+        "numOfRows": "488",
+        "pageNo": "1",
+        "returnType": "json"
+    }
+}

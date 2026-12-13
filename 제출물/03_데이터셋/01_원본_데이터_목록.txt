@@ -1,0 +1,40 @@
+원본·중간 데이터 목록
+====================
+
+용량이 커서 제출물(GitHub)에 넣지 않고 구글 드라이브에 둠. 아래 경로는 드라이브 2조_폭설_프로젝트 폴더 기준.
+드라이브: https://drive.google.com/drive/folders/1KhIJ_-dFoWit_UItScHF0m4ZdH3Gl5rx
+기간: 2024-01-01 ~ 2025-12-31 (KST). 모든 자료 폴더에 수집 기록 manifest (요청 조건, 수집 시각, 건수, API 키 없음).
+파일이 많은 자료는 자료마다 zip으로 묶음 (예: data/bronze/weather/TA.zip, data/silver/weather/silver_weather_TA.zip)
+
+
+1. 원본 데이터 (Bronze): data/bronze/
+  weather/   기상청 API허브 AWS 시간자료 TA(기온)·HM(습도)·PS(기압)·WD(바람)·RN(강수), 변수마다 1시간 파일 17,544개
+  snow/      기상청 API허브 적설 tot(적설심)·day(일신적설)·3hr·24h, 종류마다 17,544개
+  road/      road_obs: 도로기상관측(노면), its_event·ex_snow_removal: ITS 돌발상황·고속도로 제설작업 (보관만, Silver로 넘기지 않음)
+  warning/   kma_warning: 대설 특보 발표·해제 이력 (사건 기간·비교용, 모델 입력 아님)
+  labels/    private_facility: 사유시설 피해 (재난안전데이터공유플랫폼, 주 정답)
+             ex_accident_weather: 고속도로 사고 (보조 정답)
+             mois_disaster_yearbook: 2024 재해연보 (피해 금액 검증)
+             mois_monthly_damage, safety_agri_facility, safety_public_facility,
+             safety_recovery_public_damage_calc, safety_recovery_public_facility: 월별 통계·공공·농업시설 등 (보관만, Silver로 넘기지 않음)
+  reference/ 행정동 경계 (sgis_boundary_2025q2, 3,559개동), 코드 연계 (admdongkor), 관측소 (stations, snow_stations, road_stations),
+             고도 DEM (dem), 결빙·설해 취약구간 (icing_vulnerable, snow_vulnerable), 특보구역 (warning_zones),
+             노출 자료 (sgis_farmhousehold, livestock_farms, farmmap)
+
+2. 정제 데이터 (Silver): data/silver/
+  weather/, snow/, road/   관측소 × 1시간 정제 → 행정동 × 1시간 (가까운 관측소 1 ~ 3곳 거리 가중 평균)
+  mapping/                 행정동 대표점, 행정동 ↔ 관측소 매핑 표, 코드 연계 표
+  labels/                  사유시설 피해 (private_facility_snow_2024_2025.parquet), 고속도로 사고 (ex_accident_2024_2025.parquet)
+  warning/                 특보 구간·사건, features/: 고도·노출·취약구간 등 고정 자료
+
+3. Gold: data/gold/
+  labels/     피해 Label 표 (label_private_facility, label_ex_accident)
+  static/     행정동 고정 자료 (dong_static.csv)
+  reference/  재난번호 ↔ 특보 사건 연결, 재난 기간 (disaster_event_period.csv)
+  features/, training/   사건 단위 표 (11/30 수업에서 일자 × 행정동 분류로 바뀌기 전 형식)
+
+4. 일자 × 행정동 (모델 입력): data/daily/
+  snow_dataset_daily.parquet         최종본: Silver 시간별 표를 하루로 집계한 기상(features_daily) + 피해 Flag·피해 여부(label_daily)
+  snow_dataset_daily_칸정의서.pdf
+  _intermediate/                     최종본을 만든 중간 파일 (과정 근거): features_daily.parquet, label_daily.csv
+                                     최종본에 둘 다 합쳐져 있으므로 모델·분석에는 snow_dataset_daily.parquet만 쓰면 됨

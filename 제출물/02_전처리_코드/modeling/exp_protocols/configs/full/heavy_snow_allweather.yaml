@@ -1,0 +1,15 @@
+# 2조 추가 분석 (12/7 수업에서 허락): 조교님 기본 입력 4개 + 제출 데이터의 나머지 기상 8개
+# 기본 설정(configs/full/heavy_snow.yaml)과 다른 것은 required_weather, features 두 줄뿐 (모델 설정·나누기는 그대로)
+base: ../base.yaml
+disaster: heavy_snow
+path: ../../../dsds_data_up/team2/snow_dataset_daily.parquet
+mapping: {damage_amount: property_damage_krw, disaster_id: event_id, snow_depth_max: snow_depth}
+required_weather: [temperature, pressure, humidity, snow_depth,
+                   new_snow_day, new_snow_3h_sum, new_snow_24h, precipitation,
+                   wind_speed, wind_gust_max, road_temperature, road_snow_ice_hours]
+features: {temperature: [mean, min, max], pressure: [mean], humidity: [mean, min], snow_depth: [max, mean],
+           new_snow_day: [max, sum], new_snow_3h_sum: [max, sum], new_snow_24h: [max, sum],
+           precipitation: [max, sum], wind_speed: [mean, max], wind_gust_max: [max],
+           road_temperature: [mean, min], road_snow_ice_hours: [max, sum]}
+image: {path: ../../data/image/heavy_snow.parquet, prefix: sat_}
+cnn: {channels: [32, 64], kernel: 3, batch_size: 256, epochs: 10, learning_rate: 0.001}

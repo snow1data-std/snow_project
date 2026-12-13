@@ -1,0 +1,33 @@
+﻿방식,모델,판정,피해 수,놓친 수,놓친 비율%
+split11,cnn,확인됨,426,174,40.8
+split11,cnn,확인됨-늦은 등록,55,25,45.5
+split11,cnn,확인 불가,26,20,76.9
+split11,cnn,오류 의심,2,2,100.0
+split11,logistic,확인됨,426,113,26.5
+split11,logistic,확인됨-늦은 등록,55,23,41.8
+split11,logistic,확인 불가,26,23,88.5
+split11,logistic,오류 의심,2,2,100.0
+split11,forest,확인됨,426,223,52.3
+split11,forest,확인됨-늦은 등록,55,35,63.6
+split11,forest,확인 불가,26,24,92.3
+split11,forest,오류 의심,2,2,100.0
+split11,xgboost,확인됨,426,272,63.8
+split11,xgboost,확인됨-늦은 등록,55,37,67.3
+split11,xgboost,확인 불가,26,26,100.0
+split11,xgboost,오류 의심,2,2,100.0
+pooled,cnn,확인됨,426,150,35.2
+pooled,cnn,확인됨-늦은 등록,55,23,41.8
+pooled,cnn,확인 불가,26,20,76.9
+pooled,cnn,오류 의심,2,2,100.0
+pooled,logistic,확인됨,426,123,28.9
+pooled,logistic,확인됨-늦은 등록,55,22,40.0
+pooled,logistic,확인 불가,26,23,88.5
+pooled,logistic,오류 의심,2,2,100.0
+pooled,forest,확인됨,426,221,51.9
+pooled,forest,확인됨-늦은 등록,55,23,41.8
+pooled,forest,확인 불가,26,24,92.3
+pooled,forest,오류 의심,2,2,100.0
+pooled,xgboost,확인됨,426,262,61.5
+pooled,xgboost,확인됨-늦은 등록,55,38,69.1
+pooled,xgboost,확인 불가,26,26,100.0
+pooled,xgboost,오류 의심,2,2,100.0

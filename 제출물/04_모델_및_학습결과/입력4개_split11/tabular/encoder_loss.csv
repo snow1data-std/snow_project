@@ -1,0 +1,6 @@
+disaster,split_strategy,fold,branch,epoch,reconstruction_loss,fit_rows
+heavy_snow,split11,1,weather,1,0.45417806091308593,200000
+heavy_snow,split11,1,weather,2,0.23051981929779053,200000
+heavy_snow,split11,1,weather,3,0.18673943231344223,200000
+heavy_snow,split11,1,weather,4,0.15682030545949935,200000
+heavy_snow,split11,1,weather,5,0.13928872817754745,200000

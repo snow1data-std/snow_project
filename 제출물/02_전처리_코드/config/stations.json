@@ -1,0 +1,12 @@
+{
+  "endpoint": "https://apihub.kma.go.kr/api/typ01/url/stn_inf.php",
+  "key_env": "KMA_API_KEY",
+  "key_param": "authKey",
+  "extension": "txt",
+  "params": {
+    "inf": "AWS",
+    "stn": "",
+    "tm": "202405010000",
+    "help": "1"
+  }
+}

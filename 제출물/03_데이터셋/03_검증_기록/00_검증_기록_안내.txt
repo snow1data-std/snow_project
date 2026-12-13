@@ -1,0 +1,29 @@
+단계별 검증 기록 (가이드라인 9장: 수집→Bronze, Bronze→Silver, Silver→Gold 점검)
+원본 위치에서 복사한 것. 파일 이름 = <자료>_<단계>_원래이름
+
+01_Bronze/   수집 → Bronze
+  bronze_report.csv          달마다 예상 파일 수 vs 실제, 빠진 파일, 응답 코드, 빈 파일, 오류 페이지, 파일당 행 수 (02_전처리_코드/check/check_bronze.py)
+  reconcile_<자료>.csv       원본 파일의 행 수 = 원천 레코드 표 행 수인지 (match = True) (02_전처리_코드/records/)
+  reconcile_reference_farmmap.csv  팜맵 시군구 파일마다 속성 표(.dbf) 행 수 = 도형(.shp) 수
+
+02_Silver/   Bronze → Silver
+  <자료>_station_validation.csv  관측소 × 1시간 정제: 달마다 입력·출력 행, 결측·범위 밖·의심 값 개수 (02_전처리_코드/silver/build_station.py)
+  <자료>_dong_validation.csv     행정동 × 1시간: 달마다 행정동 수, 시간 수, 출력 행, 변수별 사용 관측소 수, 값을 못 붙인 칸 (02_전처리_코드/silver/build_dong.py)
+  labels_*_validation.csv       피해 자료 정제 결과
+  labels_private_facility_excluded.csv  사유시설 피해 중 뺀 행과 이유 (reason: 예 superseded_history = 같은 피해의 이전 이력)
+  warning_*, features_*         특보, 고정 자료(고도·노출·취약구간) 검증
+  값 하나하나의 변경 기록(_qc_log/)은 용량 때문에 여기 넣지 않음 → 드라이브 data/silver/ 자료별 zip 안 <item>/station/_qc_log/
+
+03_Gold/     Silver → Gold
+  labels_validation.csv      Silver 행 수 = Label 표에 들어간 기록 수, 피해 금액·사망자 합 일치, label_id 유일
+  static_*, training_*       고정 자료, 사건 단위 학습 표(11/30 이전 형식) 점검, 5조 결합 점검
+
+04_일자_데이터/  Gold·Silver → 모델 입력 (snow_dataset_daily)
+  labels_validation.csv      피해 Flag·피해 여부 행 수, 출처별 수, 금액 합
+  snow_dataset_daily_validation.csv  행 수, 키 중복 0, 변수별 결측 비율·범위
+
+05_행정동_매핑/  관측소 → 행정동 정합 근거
+  dong_rep_points.csv        행정동 대표점 좌표
+  station_dong*.csv          관측소(AWS·적설·노면) 소재 행정동
+  mois_sgis_crosswalk*.csv   행안부 코드 ↔ SGIS 행정동 코드 연계
+  달마다 행정동별 관측소 1 ~ 3순위 매핑 표(dong_station_map*.csv, 각 30MB 안팎)는 드라이브 data/silver/mapping/ 에 있음

@@ -1,0 +1,2 @@
+split_strategy,fold,train_start,train_end,train_rows,train_positive,train_negative,train_image_windows,train_image_window_positive,test_start,test_end,test_rows,test_positive,test_negative,test_image_windows,test_image_window_positive,test_calendar_start,test_calendar_end,excluded_lookback
+split11,1,2024-01-08 00:00:00+09:00,2024-12-31 00:00:00+09:00,1277681,922,1276759,0,0,2025-01-01 00:00:00+09:00,2025-12-31 00:00:00+09:00,1299035,509,1298526,162,12,2025-01-01 00:00:00+09:00,2026-01-01 00:00:00+09:00,24913

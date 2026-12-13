@@ -1,0 +1,19 @@
+# Shared defaults; each team config overrides keys it sets (top-level keys replace whole blocks).
+timezone: Asia/Seoul
+days: 7                    # input window length (days)
+horizon: 1                 # 1: days up to d-1 predict date d; 0: date d's weather included
+representation: statistics # LR/RF/XGB input: pooled window statistics (statistics) or every day (lag)
+seed: 42
+threshold: 0.5             # 0/1 decision for recall / precision / F1
+device: auto
+n_jobs: -1                 # CPU cores for Random Forest / XGBoost (-1: all)
+
+# Evaluation protocols (pipeline.py --split split11 pooled; both by default)
+split11: {train_end: "2024-12-31"}   # train <= 2024-12-31, test 2025-01-01 ..
+pooled: {test_start: "2025-01-01", train_months: 12, test_months: 1, expanding: false}
+
+cnn: {channels: [32, 64], kernel: 3, batch_size: 64, epochs: 30, learning_rate: 0.001}
+# Shared frozen encoder in front of LR / RF / XGBoost / 1D-CNN; pretrained label-free on each fold's train rows.
+encoder: {weather_dim: 16, image_dim: 8, hidden: 32, tabular_pool: [mean, max, min, last],
+          mask_ratio: 0.15, epochs: 5, batch_size: 1024, learning_rate: 0.001, max_fit_rows: 200000,
+          image_epochs: 200, image_batch_size: 64, image_fit_scope: train}

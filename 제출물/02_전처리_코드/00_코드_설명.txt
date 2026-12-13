@@ -1,0 +1,163 @@
+2조 폭설 피해 프로젝트 최종 코드 (02_전처리_코드)
+================================================
+
+snow_project의 최종 코드(src/, config/, modeling/)만 모은 사본. 코드 내용은 원본과 같음 (한 글자도 고치지 않음).
+빠진 것: 시험 호출·처음 열어 보기 코드 3개 (test_road_station.py, test_warning_road.py, open_boundary.py),
+         .env (API 키), .venv, __pycache__, data/ (데이터는 03_데이터셋·구글 드라이브), 모델 실행 결과 (04_모델_및_학습결과)
+
+실행 기준
+  - snow_project 폴더 구조 기준: src/<폴더>/<파일>.py, config/, modeling/ 이 snow_project 바로 아래에 있음
+    (이 사본에서는 src/ 안의 폴더와 config/, modeling/ 을 모두 이 폴더 하나에 넣음)
+  - snow_project 폴더에서 .venv 켜고 실행:  python src/<폴더>/<파일>.py
+  - API 키는 코드에 없음. 각 코드가 .env 에서 읽음 (KMA_API_KEY 등, 키 이름은 각 파일 맨 위 설명)
+  - 폴더 이름에 번호를 붙이지 않은 이유: 코드 안에서 폴더 이름으로 서로 불러 씀 (예: gold → silver/common.py)
+  - 파일마다 맨 위에 입력·출력·실행 방법 설명이 있음
+
+
+폴더 한눈에 보기 (처리 순서)
+----------------------------
+
+  단계  폴더          하는 일
+  ----  ------------  ----------------------------------------------------------
+  0     config/       수집 API 설정 (주소, 요청 조건, .env 키 이름)
+  1     collect/      원본 수집 (Bronze)
+        check/        수집 점검
+  2     records/      원천 레코드 표 (원본 1건 = 1행, 원본 건수와 대조)
+  3     stations/     관측소 운영 기간·위치 정리
+        mapping/      관측소 ↔ 행정동 1 ~ 3순위 매핑, 행정동 코드 연계표
+        features/     고도 변수
+  4     silver/       관측소 × 1시간 정제 → 행정동 × 1시간 (시간·공간 정합), 고정 자료, 피해 자료
+  5     gold/         피해 Label 표, 재난 ↔ 특보 연결, 행정동 고정 자료 (+ 11/30 전 사건 단위 설계)
+  6     daily/        행정동 × 하루 집계와 정답 → snow_dataset_daily.parquet, 정답 직접 확인
+  7     modeling/     조교님 모델 코드 (입력 4개 기본 + 입력 12개 추가 분석 설정)
+  8     eda/          EDA
+  9     analysis/     오답 분석, 추가 평가 (+ 11/18 Label·특보 규칙 정할 때 쓴 확인 분석)
+
+
+1. collect/  수집 (Bronze)
+--------------------------
+  first_request.py            기상청 API허브 공통 수집기 (원본 그대로 저장). collect_all.py 등이 불러 씀
+  collect_all.py              기상(TA·HM·PS·WD·RN)·적설(tot·day·3hr·24h)·노면을 2년치 월별 폴더로 수집, 끊기면 이어 받기
+  fetch_stations.py           AWS 지점정보 월별 24개 (2024-01 ~ 2025-12)
+  fetch_snow_stations.py      적설 관측소 목록용 샘플 (적설 4종 × 월 4시각)
+  fetch_warnings.py           대설 특보 이력 + 특보구역, AWS → 특보구역 연결 자료
+  fetch_dem.py                Copernicus DEM 90m 한국 범위 타일 (고도)
+  fetch_its_events.py         ITS 돌발상황 (날짜별 Data File)
+  fetch_safety_damage.py      재난안전데이터공유플랫폼 피해 자료 (공공시설·농어업·복구계획), 하루 호출 제한 나눠 받기
+  fetch_monthly_damage.py     행정안전부 자연재난 월별·시설별 피해 (검증용 합계)
+  fetch_snow_vulnerable.py    한국도로공사 설해취약구간
+  fetch_livestock_farms.py    가축사육업 인허가 (행정동별 축사 수, 노출 자료)
+  fetch_sgis_farmhousehold.py SGIS 농가통계 읍면동별 (농가 수, 노출 자료)
+  register_farmmap.py         직접 내려받은 팜맵 zip을 Bronze 폴더로 옮기고 수집 기록 작성
+  make_manifest_standard.py   수집 기록(manifest.jsonl) → 표준 manifest 표
+  ※ 사유시설 피해는 팀원이 따로 수집 (DSSP-IF-10709, 수집 코드는 이 폴더에 없음),
+    고속도로 사고는 한국도로공사 파일을 내려받아 사용
+
+   check/  수집 점검
+  check_bronze.py             기상·적설·노면 Bronze 점검 (빠진 시각, 파일 내용) → bronze_report_<이름>.csv
+  check_livestock_keys.py     축산 인허가 수집분 중복·누락 점검 (농장 관리번호 기준)
+
+
+2. records/  원천 레코드 표
+---------------------------
+  build_records.py            기상·적설·노면: 원본 값을 글자 그대로 표로 펼치고 원본 행 수와 대조
+  build_records_other.py      대설 특보, 사유시설 피해, 고속도로 사고, 축산 인허가, SGIS 농가 (개인정보 칸 제외)
+
+
+3. stations/ · mapping/ · features/  관측소와 행정동 연결
+--------------------------------------------------------
+  stations/compare_stations.py   월별 AWS 지점정보 비교 → 관측소 운영 기간·위치·고도 버전표
+  stations/snow_stations.py      적설 파일에서 적설 관측소 버전표 (--sd tot / day / 3hr / 24h)
+  stations/compare_snow_sd.py    적설 4종 관측소 구성 비교 (같으면 tot 매핑 하나로 사용)
+  mapping/map_station_dong.py    행정동 대표점에서 가까운 관측소 1 ~ 3순위, 월별 (AWS / 적설)
+  mapping/build_code_crosswalk.py 행안부 10자리 행정동 코드 → SGIS 8자리 (2025년 2분기) 연계표
+  features/elevation.py          행정동 고도, 관측소 고도, 매핑별 고도 차이
+
+
+4. silver/  시간·공간 정합
+--------------------------
+  common.py                   공통 규칙 (결측·물리 범위·급변 표시, QC 기록). 직접 실행하지 않음
+  build_station.py            1단계: 관측소 × 1시간 정제 표 (+ QC 기록, 월별 검증)
+  build_dong.py               2단계: 행정동 × 1시간 (1 ~ 3순위 관측소 거리 가중 평균)
+  build_road_map.py           노면 관측소 ↔ 행정동 거리표 (월별 1 ~ 3순위)
+  build_warning.py            대설 특보 발효 구간 표 + 행정동 × 1시간 더미
+  build_labels.py             피해 자료: 사유시설 피해 (수정 이력 정리, 행정동 연결), 고속도로 사고 (좌표 → 행정동)
+  build_vulnerable.py         결빙·대설 취약 구간 → 행정동 (고정 자료)
+  build_exposure.py           SGIS 농가·축산 → 행정동 (노출 자료)
+  build_farmmap.py            팜맵 → 행정동별 농경지·시설 면적
+
+
+5. gold/  피해 Label과 고정 자료
+-------------------------------
+  최종 모델(일자 데이터)에 쓰는 것
+  build_label_table.py        피해 Label 표 (사유시설, 고속도로 사고). silver/common.py 를 불러 씀
+  link_disaster_warning.py    재난번호 ↔ 대설 특보 사건 연결표
+  build_event_period.py       재난번호별 사건 기간 (특보 연결 결과)
+  build_static_features.py    행정동 고정 자료 표 (고도, 취약 구간, 노출 자료, 팜맵)
+
+  11/30 전 사건 × 행정동 학습 표 설계 (수업 결정으로 일자 단위로 바뀜, 지우지 않고 보존)
+  event_window.py             사건 요약 기간 설정 (아래 코드들이 불러 씀)
+  build_event_list.py         공통 사건 목록 (5조와 맞추는 사건 단위)
+  build_event_weather_summary.py   사건 × 행정동 기상 요약
+  build_event_satellite_summary.py 사건 × 행정동 위성 요약 (5조 결합 표)
+  build_event_station_elev.py      사건 × 행정동 관측소 고도 차이
+  build_training_table.py     사건 × 행정동 학습 표
+  check_gold.py               학습 표 점검 (키, 나누기, 미래 정보 등)
+  find_snow_period.py         특보를 못 찾은 재난번호의 기간을 적설로 확인
+  check_5jo_join.py           5조 결합 표 확인 (행 수, 키, 시각, 값 범위)
+
+
+6. daily/  행정동 × 하루 데이터와 정답 확인
+------------------------------------------
+  build_label_daily.py        하루 단위 정답 (피해 Flag, 피해 여부 = 같은 재난 · 같은 행정동의 첫 기록일)
+  build_feature_daily.py      행정동 × 1시간 기상 → 하루 집계 + 정답 결합 → snow_dataset_daily.parquet (2,601,629행)
+  make_label_check.py         피해 Flag 1 행을 팀원 4명이 직접 확인하도록 파일 만들기 (그날·7일 신적설, 특보 기간 등)
+  merge_label_check.py        팀원 4명 확인 결과 결합 → 정답확인_결합.csv, 집계, snow_label_diff_2084
+
+
+7. modeling/exp_protocols/  모델 (조교님 코드)
+--------------------------------------------
+  pipeline.py, run_experiment.py, src/*.py   조교님 코드 그대로 (로지스틱, 랜덤포레스트, XGBoost, 1D CNN, dummy)
+  configs/full/heavy_snow.yaml               기본 입력 4개 (기온, 해면기압, 습도, 적설심)
+  configs/full/heavy_snow_allweather.yaml    입력 12개 추가 분석 (12/7 수업 허락). 기본 설정과 다른 곳은 입력 두 줄뿐
+                                             원래 코드가 같은 복사본(exp_protocols_ext)에서 실행했고, 여기서는 설정 파일만 합침
+  README.md, requirements.txt                조교님 안내 그대로
+
+  실행 (modeling/exp_protocols 폴더에서, 데이터는 modeling/dsds_data_up/team2/snow_dataset_daily.parquet)
+    python pipeline.py --config configs/full/heavy_snow.yaml --output outputs/snow_all_split11_01 --no-image --split split11 --device cpu
+    python pipeline.py --config configs/full/heavy_snow.yaml --output outputs/snow_all_pooled_01 --no-image --split pooled --device cpu
+    입력 12개: --config configs/full/heavy_snow_allweather.yaml, 출력 outputs/allweather_split11_02, outputs/allweather_pooled_02
+
+
+8. eda/  EDA
+-----------
+  eda_daily.py                일자 데이터 훑어보기: 결측, 월별·시도별 정답, 피해날 눈, 구간별 피해율, 입력 상관
+  eda_extra.py                추가 수집 자료: 고정 자료·팜맵, 피해 시설 종류, 고속도로 눈길 사고, 특보 없던 재난 8개
+  eda_start.py                (11/30 전 설계) 사건 × 행정동 학습 표에서 변수 하나와 피해 관계 보기
+
+
+9. analysis/  오답 분석
+----------------------
+  최종 오답 분석 (순서대로)
+  error_analysis.py           놓친 피해를 팀 정답 확인과 붙여 정답 문제 / 모델 문제로 나누고 사례 후보 뽑기
+  eyeball_window.py           놓친 피해마다 7일 전 ~ 그날 기상과 CNN 확률 펼치기
+  eyeball_judge.py            설명 안 되는 59건을 규칙으로 1차 판단 (애매한 건은 팀장 확인)
+  input_vs_errors.py          입력 12개 모델이 입력 4개 CNN이 놓친 피해를 잡았는지
+  error_extra.py              잘못 울린 경우(오탐), 다른 모델이 놓친 피해를 같은 규칙으로 판정
+  extra_eval.py               추가 평가: 기후값 기준선, 상위 k% 경보 재현율, 재난 단위 bootstrap
+
+  11/18 Label·특보 규칙 정할 때 쓴 확인 분석
+  private_facility_recount.py       사유시설 피해 수정 이력 정리 규칙으로 다시 세기
+  private_facility_amount_check.py  사유시설 피해 금액 검증 (재해연보 대조, 중복 확인)
+  warning_summary.py                대설 특보 현황 정리 (특보구역별 발효 구간)
+
+
+전체 실행 순서 요약
+------------------
+  1) collect → check_bronze      2) records      3) stations → mapping → features
+  4) silver: build_station → build_dong (자료마다), build_warning, build_labels, build_road_map, build_vulnerable, build_exposure, build_farmmap
+  5) gold: build_label_table → link_disaster_warning → build_event_period, build_static_features
+  6) daily: build_label_daily → build_feature_daily → make_label_check → (팀원 직접 확인) → merge_label_check
+  7) modeling (입력 4개, 입력 12개 × split11, pooled)
+  8) eda: eda_daily, eda_extra
+  9) analysis: error_analysis → eyeball_window → eyeball_judge → input_vs_errors → error_extra, extra_eval

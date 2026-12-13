@@ -1,0 +1,2 @@
+﻿file,encoding,source_rows,table_rows,field_count_mismatch_rows,match,output,built_at
+고속도로 공공데이터 포털_사고 이정별 좌표 및 기상.csv,cp949,4458,4458,0,True,data/bronze/labels/ex_accident_weather/_records/ex_accident_weather_records.parquet,2026-11-20T23:27:12+09:00

@@ -1,0 +1,5 @@
+﻿scope,rows,damage_rows,damage_row_pct,damage_eok,damage_cover_pct,damage_rows_cover_pct
+all,64062,1035,1.62,4864.7,100.0,100.0
+scope_warning,20884,991,4.75,4815.8,99.0,95.7
+scope_snow,23839,990,4.15,4812.1,98.92,95.7
+scope_any,25552,999,3.91,4817.4,99.03,96.5

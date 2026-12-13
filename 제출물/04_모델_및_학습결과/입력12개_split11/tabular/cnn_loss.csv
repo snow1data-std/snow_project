@@ -1,0 +1,11 @@
+disaster,model_name,split_strategy,fold,epoch,train_loss
+heavy_snow,cnn,split11,1,1,0.652817570490853
+heavy_snow,cnn,split11,1,2,0.5589214267282062
+heavy_snow,cnn,split11,1,3,0.5085960812221247
+heavy_snow,cnn,split11,1,4,0.4681935285825529
+heavy_snow,cnn,split11,1,5,0.45296877429018184
+heavy_snow,cnn,split11,1,6,0.41490190105572977
+heavy_snow,cnn,split11,1,7,0.3882896230433262
+heavy_snow,cnn,split11,1,8,0.3757073743500808
+heavy_snow,cnn,split11,1,9,0.36634471701241067
+heavy_snow,cnn,split11,1,10,0.349285352209765

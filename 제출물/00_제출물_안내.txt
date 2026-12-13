@@ -1,0 +1,115 @@
+2조 폭설 피해 프로젝트 제출물
+==============================
+
+가이드라인 8장 필수 제출물 4가지에 맞춰 폴더를 나눔.
+
+  가이드라인 제출물                                   폴더
+  ------------------------------------------------  ----------------------------
+  1. 데이터 분석 산출물                               01_데이터_분석_산출물/
+  2. 시간(1시간)·공간(행정동) 정합 전처리 코드         02_전처리_코드/  (파일별 설명: 02_전처리_코드/00_코드_설명.txt)
+  3. 원본 데이터셋 및 전처리된 데이터셋               03_데이터셋/  (최종 데이터 parquet는 드라이브)
+  4. 사용 모델 파일 및 학습 결과                      04_모델_및_학습결과/  (모델 파일·예측 확률은 드라이브)
+
+용량이 큰 파일은 구글 드라이브에 둠 (GitHub 파일 크기 제한)
+  드라이브 링크: https://drive.google.com/drive/folders/1KhIJ_-dFoWit_UItScHF0m4ZdH3Gl5rx
+
+  2조_폭설_프로젝트/
+    data/bronze/         원본 데이터 (Bronze)
+    data/silver/         행정동 × 1시간 정합 결과 (Silver)
+    data/gold/           피해 Label 표, 고정 자료 등 (Gold)
+    data/daily/          snow_dataset_daily.parquet (모델 입력 최종 데이터), 칸정의서
+    data/daily/_intermediate/  최종본을 만든 중간 파일: features_daily.parquet (기상 하루 집계), label_daily.csv (피해 Flag·피해 여부)
+    models/<4개 폴더>/   checkpoints.zip (모델 파일: CNN .pt, 나머지 .joblib, 설정 .yaml)
+                         predictions.parquet (평가 행마다 확률)
+                         4개 폴더 이름은 04_모델_및_학습결과와 같음 (입력4개·입력12개 × split11·pooled)
+    team_task/           Label checking/: 정답 확인 팀원별 파일과 안내, Key field for Team 5/: 5조 결합용 행정동·시각 목록
+
+
+1. 폴더 내용
+------------
+
+01_데이터_분석_산출물/
+  01_EDA/              데이터 검증·EDA 결과 (csv·그림), 데이터검증_EDA.txt
+  02_정답확인/         피해 기록 3,516행 팀 확인 결과 (정답확인_결합.csv, 집계)
+                       정답확인_작업안내.txt: 확인 방법·판정 기준 (팀원에게 나눠 줄 때), 정답확인_최종결과.txt: 4명 결과를 합친 최종 정리
+                       snow_label_diff_2084.xlsx/.csv: 피해 Flag 1 · 피해 여부 0인 2,084행 설명 (12/5 조교님 제출본)
+  03_모델결과_정리/    모델 4개 × 평가 방식 2개 수치 (00_결과요약.txt, 모델결과_수치.txt: 입력 4개)
+                       모델결과_입력12개.txt: 입력 4개 vs 12개 비교
+  04_오답분석/         놓친 피해 분석 01 ~ 13, 오탐 14 ~ 15, 다른 모델 16 ~ 17, 육안 확인 그림 (10_육안확인_그림/)
+                       요약.txt: 놓친 피해, 오탐_요약.txt: 잘못 울린 경우·다른 모델 판정, 추가평가_요약.txt: 18 ~ 20 요약
+                       추가 평가 18 ~ 20: 기후값 기준선(학습 없음), 상위 k% 경보 재현율, 재난 단위 bootstrap 불확실성
+                       07_육안확인_대상.csv의 육안 판단은 규칙 1차 판정 + 애매한 7건 팀장 확인
+
+02_전처리_코드/        snow_project의 src/ 폴더 사본 (+ config/, modeling/). 아래 3번 실행 명령의 src/ 가 이 폴더
+  00_코드_설명.txt     폴더·파일마다 하는 일과 실행 순서
+  collect/ ~ analysis/ 수집 → 원천 레코드 → 매핑 → Silver → Gold → 일자 데이터 → EDA → 오답 분석 (최종 코드, 테스트 코드 제외)
+  config/              수집 설정,  modeling/exp_protocols/  조교님 모델 코드 (입력 12개 설정 포함)
+
+03_데이터셋/
+  00_데이터_구축_과정_정리_1128.pdf  Bronze → Silver → Gold 구축 과정 정리 (11/28 작성, 그 뒤 일자 데이터는 아래 3번의 6))
+  01_원본_데이터_목록.txt   원본(Bronze)·중간(Silver·Gold) 데이터 위치와 내용 (용량이 커서 이 폴더에는 복사하지 않음, 드라이브 data/)
+  02_전처리_데이터/
+    snow_dataset_daily.parquet          모델 입력 최종 데이터 (행정동 3,559 × 731일 = 2,601,629행 × 21칸), 용량 때문에 드라이브 data/daily/ 에 둠
+    snow_dataset_daily_칸정의서.pdf     12/1 조교님 제출본
+    snow_dataset_daily_변수정의서.xlsx  가이드라인 변수 정의서 항목(column_name ~ source_dataset 12항목)으로 21칸 작성
+  03_검증_기록/        단계별 검증 기록 (수집 → Bronze → Silver → Gold → 일자), 행정동 매핑 근거, 00_검증_기록_안내.txt
+
+04_모델_및_학습결과/   조교님 모델 코드 실행 결과 폴더를 복사 (모델 파일·예측 확률만 드라이브 models/ 로 옮김)
+  입력4개_pooled/      기본 입력 4개, pooled (직전 12개월 학습 → 다음 1달 평가 × 12번)
+  입력4개_split11/     기본 입력 4개, split11 (2024년 학습 → 2025년 평가)
+  입력12개_pooled/     입력 12개 (신적설 3종, 강수, 풍속 등 추가, 12/7 수업 허락), pooled
+  입력12개_split11/    입력 12개, split11
+  각 폴더: tabular/checkpoints/ (드라이브 models/<폴더>/checkpoints.zip, 모델 파일: CNN .pt, 나머지 .joblib, 설정 .yaml),
+           metrics.csv, fold_metrics.csv, predictions.parquet (드라이브 models/<폴더>/, 평가 행마다 확률),
+           false_negatives.csv, feature_importance.csv, figures/, model_config.yaml, split_metadata.csv,
+           validation/ (입력 데이터 검증 보고서)
+
+
+2. 가이드라인과 달라진 점 (수업 결정에 따름)
+------------------------------------------
+
+  가이드라인 (처음)                          지금 제출물
+  ----------------------------------------  ------------------------------------------------------------
+  Gold = 행정동 × 1시간 Feature              1시간·행정동 정합은 Silver(행정동 × 1시간 표)까지 수행해 보존
+                                             11/30 수업 결정으로 모델은 일자 × 행정동 → Silver를 하루로 집계 (12/1 조교님 메일 기준)
+  피해량 Label (금액·인명 등)                Target = 피해 여부 (0/1, 같은 재난 × 행정동의 첫 기록일)
+                                             피해 금액·사상자는 칸으로 보존 (damage_amount, casualties)
+  Baseline: XGBoost 등 Tree 계열             조교님 모델 코드: 로지스틱·랜덤포레스트·XGBoost·1D CNN, 튜닝 없음
+                                             12/7 수업 허락으로 입력 12개 추가 분석 (새 모델 추가 없음)
+  Gold 사건 단위 학습 표                     11/30 전 설계 (드라이브 data/gold/features, training), 지우지 않고 보존
+
+
+3. 다시 만드는 순서 (snow_project 폴더에서 .venv 켜고, 자세한 내용은 02_전처리_코드/00_코드_설명.txt)
+------------------------------------------------------------------------------------------
+
+  1) 수집 (Bronze)            src/collect/  (collect_all.py weather·snow, fetch_*.py)  → 점검 src/check/check_bronze.py
+  2) 원천 레코드 표           src/records/build_records.py (기상·적설·노면), build_records_other.py (특보·피해 등)
+  3) 관측소 ↔ 행정동 매핑     src/collect/fetch_stations.py → src/stations/ → src/mapping/map_station_dong.py (AWS·적설)
+                              src/silver/build_road_map.py (노면)
+  4) Silver                   src/silver/build_station.py → build_dong.py (자료마다, 관측소 × 1시간 → 행정동 × 1시간)
+                              build_warning.py, build_labels.py private_facility / ex_accident, build_exposure.py 등
+  5) Gold                     src/gold/build_label_table.py → link_disaster_warning.py → build_event_period.py → … → check_gold.py
+  6) 일자 데이터              src/daily/build_label_daily.py → build_feature_daily.py → snow_dataset_daily.parquet
+  7) 모델                     modeling/exp_protocols (제출물에서는 02_전처리_코드/modeling/exp_protocols):
+                                python pipeline.py --config configs/full/heavy_snow.yaml --output outputs/snow_all_split11_01 --no-image --split split11 --device cpu
+                                python pipeline.py --config configs/full/heavy_snow.yaml --output outputs/snow_all_pooled_01 --no-image --split pooled --device cpu
+                              입력 12개: 같은 명령에 --config configs/full/heavy_snow_allweather.yaml,
+                                출력 outputs/allweather_split11_02, outputs/allweather_pooled_02
+  8) 정답 확인                src/daily/make_label_check.py → 팀원 4명 직접 확인 → merge_label_check.py
+  9) 분석                     src/eda/eda_daily.py, eda_extra.py
+                              src/analysis/error_analysis.py → eyeball_window.py → eyeball_judge.py → input_vs_errors.py → error_extra.py, extra_eval.py
+
+
+4. 알려진 한계
+--------------
+  - 피해 기록일에 등록일이 섞임 (등록일이 있는 기록의 약 60%가 기록일 = 등록일)
+    → 피해 여부 1 중 152행(10.6%)은 그 동에서 눈 근거를 찾지 못함 (확인 불가·오류 의심, 01_데이터_분석_산출물/02_정답확인/정답확인_최종결과.txt)
+  - 정답 범위: 사유시설 피해 중 행정동이 정해진 기록 + 고속도로 눈 날씨 사고(사상자 있음)
+    사유시설 정제에서 행정동 연결 실패 4건 (03_데이터셋/03_검증_기록/02_Silver/labels_private_facility_validation.csv의 mapping_failed)
+    시군구·사건 단위로만 있는 피해(공공시설 등)는 행정동에 나누거나 복사하지 않고 정답에 쓰지 않음
+  - 같은 사건이 학습·평가에 나뉨: 조교님 pooled 나누기(달 단위)에서 2025-6호 피해 225건이 1월·2월 평가에 걸침
+    → 2월 평가 때 같은 재난의 1월 기록이 학습에 들어감 (코드는 그대로 씀)
+  - horizon 1: 전날까지 7일 값으로 그날을 맞혀, 그날 내린 눈은 입력에 없음
+  - 피해가 매우 드묾 (0.055%) → AUPRC 절대값이 작음 (2025년 무작위 기준 약 0.00039)
+
+공유하지 않는 것: .env (API 키), .venv, __pycache__

@@ -1,0 +1,39 @@
+﻿area,check,result,value,note
+A 키,키 5칸 중복 행,PASS,0,
+A 키,행 수 = 사건 × 행정동,PASS,"64,062 = 18 × 3559",
+B 나누기,두 묶음에 걸친 사건,PASS,0,
+B 나누기,cv_group = event_id,PASS,0,
+B 나누기,시간 순서 (train 끝 < validation 시작 < test 시작),PASS,train 2024-01-17~2024-12-22 (11개); validation 2025-01-05~2025-01-29 (2개); test 2025-02-03~2025-12-05 (5개),
+C 미래 정보,기준 시각 = 사건 끝 정각(내림) + POST_HOURS,PASS,0,POST_HOURS = 0. 관측은 매시 정각이라 06:30에 끝난 사건은 06:00 관측까지 씀. 추정 문제(조교님 11/26 메일): 사건이 끝난 시점까지의 관측으로 피해 추정
+C 미래 정보,요약 시간 수가 사건 기간(+정각 1시간)을 넘는 행,PASS,0,event_window.py PRE_HOURS·POST_HOURS = 0 이면 0이어야 함
+C 미래 정보,위성 사진 경과 시간 < 0 (기준 시각 뒤 공개),PASS,0,경과 시간 35.5~163.0시간
+C 미래 정보,feature에 정답·사후 기록 이름이 들어간 칸,PASS,0,
+C 미래 정보,"feature에 대설 특보 칸 (입력 변수 아님, 11/18 결정)",PASS,0,
+C 미래 정보,정답과 순위 상관 0.9 넘는 feature,PASS,가장 높은 snow_depth_gain_cm 0.253,너무 높으면 정답이 섞였는지 의심
+C 미래 정보,숫자가 아닌 feature 칸,PASS,0,모델 입력은 숫자여야 함
+D 정답,학습 표 피해 금액 = 사건에 연결된 재난번호의 Label 금액,PASS,"4,864.7억 / 사건 목록 4,864.7억 / Label 표 전체 4,912.8억",Label 표 전체와의 차이 = 특보 없음·여름으로 뺀 재난번호
+D 정답,scope_any 밖 피해 금액 비율,PASS,0.97%,발표에 미확보 범위로 적기
+D 정답,정답 빈 값,PASS,0,
+E 값 범위,snow_depth_max_cm 범위 밖 (0~300),PASS,0,실제 0.0~97.1
+E 값 범위,snow_depth_mean_cm 범위 밖 (0~300),PASS,0,실제 0.0~95.7
+E 값 범위,snow_depth_start_cm 범위 밖 (0~300),PASS,0,실제 0.0~93.6
+E 값 범위,new_snow_total_cm 범위 밖 (0~None),PASS,0,실제 0.0~74.0
+E 값 범위,new_snow_day_max_cm 범위 밖 (0~160),PASS,0,실제 0.0~44.6
+E 값 범위,new_snow_3h_max_cm 범위 밖 (0~160),PASS,0,실제 0.0~20.8
+E 값 범위,new_snow_24h_max_cm 범위 밖 (0~160),PASS,0,실제 0.0~43.7
+E 값 범위,precip_total_mm 범위 밖 (0~None),PASS,0,실제 0.0~179.2
+E 값 범위,precip_max_1h_mm 범위 밖 (0~200),PASS,0,실제 0.0~18.9
+E 값 범위,temp_mean_c 범위 밖 (-40~45),PASS,0,실제 -14.5~15.1
+E 값 범위,temp_max_c 범위 밖 (-40~45),PASS,0,실제 -5.4~22.8
+E 값 범위,temp_min_c 범위 밖 (-40~45),PASS,0,실제 -24.7~12.0
+E 값 범위,humidity_mean_pct 범위 밖 (0~100),PASS,0,실제 27.1~99.7
+E 값 범위,wind_mean_ms 범위 밖 (0~75),PASS,0,실제 0.0~15.1
+E 값 범위,wind_gust_max_ms 범위 밖 (0~75),PASS,0,실제 0.6~28.8
+E 값 범위,sea_level_pressure_min_hpa 범위 밖 (850~1080),PASS,0,실제 975.6~1029.3
+E 값 범위,road_temp_min_c 범위 밖 (-30~70),PASS,0,실제 -21.7~14.5
+E 값 범위,road_temp_mean_c 범위 밖 (-30~70),PASS,0,실제 -10.7~19.0
+E 값 범위,시간 수 칸 음수,PASS,0,
+E 값 범위,비율 칸 0~1 밖,PASS,0,
+E 값 범위,개수 칸 음수,PASS,0,
+F 빈 값,scope_any에서 빈 값 50% 넘는 feature,PASS,0,XGBoost는 빈 값을 처리하지만 해석 때 주의
+F 빈 값,빈 값 많은 feature 상위 5개 (참고),PASS,"farmmap_facility_share 15.0%, sat_snow_fraction_end 11.6%, farm_household_count 3.7%, farm_population 1.7%, farm_household_size_avg 0.8%",

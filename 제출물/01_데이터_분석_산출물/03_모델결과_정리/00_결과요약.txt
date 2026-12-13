@@ -1,0 +1,29 @@
+﻿2조 폭설 수치 데이터 결과 (12/3)
+
+- 데이터: snow_dataset_daily.parquet (드라이브 data/daily/, 12/1 제출본 그대로), 2,601,629행, 검증 PASS (경고: 재난번호 없는 고속도로 피해 43행)
+- 설정: configs/full/heavy_snow.yaml 그대로 (입력: 기온·습도·해면기압·일 최대 적설심, 7일 창, horizon 1, seed 42), --no-image, --device cpu
+- 실행 명령
+  python pipeline.py --config configs/full/heavy_snow.yaml --output outputs/snow_all_split11_01 --no-image --split split11 --device cpu
+  python pipeline.py --config configs/full/heavy_snow.yaml --output outputs/snow_all_pooled_01 --no-image --split pooled --device cpu
+- 평가: 2025-01-01 ~ 2025-12-31, 1,299,035행, 피해 여부 1 = 509개
+- 참고: 로지스틱에서 sklearn ConvergenceWarning(max_iter=300 도달)이 매 fold 나왔으나 설정은 바꾸지 않음
+
+[split11]
+model      AUPRC_AP  AUROC   precision  recall  F1      TP   FP
+cnn        0.0060    0.8712  0.0022     0.5658  0.0045   288 128026
+dummy      0.0004    0.5000             0.0000  0.0000     0 0
+forest     0.0050    0.8639  0.0032     0.4420  0.0063   225 71087
+logistic   0.0041    0.8491  0.0013     0.6837  0.0025   348 275433
+xgboost    0.0033    0.8485  0.0032     0.3379  0.0063   172 54267
+
+[pooled]
+model      AUPRC_AP  AUROC   precision  recall  F1      TP   FP
+cnn        0.0045    0.8686  0.0024     0.6169  0.0047   314 132387
+dummy      0.0003    0.1976             0.0000  0.0000     0 0
+forest     0.0032    0.8542  0.0024     0.4695  0.0047   239 101268
+logistic   0.0045    0.8455  0.0014     0.6660  0.0029   339 234691
+xgboost    0.0026    0.8287  0.0026     0.3556  0.0051   181 69732
+
+- 폴더마다 위성팀 전달용 predictions.parquet, split_metadata.csv, model_config.yaml (02_전처리_코드/modeling/exp_protocols/README.md 4번)
+- 그 밖: metrics.csv, fold_metrics.csv, metrics_image_window.csv, false_negatives.csv, validation_report.md, figures/
+- 제출 위치: 04_모델_및_학습결과/입력4개_split11/, 입력4개_pooled/ (predictions.parquet와 모델 파일은 드라이브 models/ 같은 이름 폴더)

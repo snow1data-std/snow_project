@@ -1,0 +1,9 @@
+﻿방식,모델,놓친 피해,정답 문제,모델 문제
+split11,cnn,221,22,199
+split11,logistic,161,25,136
+split11,forest,284,26,258
+split11,xgboost,337,28,309
+pooled,cnn,195,22,173
+pooled,logistic,170,25,145
+pooled,forest,270,26,244
+pooled,xgboost,328,28,300
